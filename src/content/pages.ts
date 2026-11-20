@@ -30,7 +30,7 @@ export const PAGES: Record<number, { where: string; text: string }> = {
   },
   8: {
     where: "a bottle on the tide",
-    text: "Day one hundred and fifty. The other lighthouse went dark tonight. I watched it go. I could not row that far.",
+    text: "Day one hundred and ninety. The last of the oil is gone. I have built a brazier under the lens and I burn driftwood. It is not the same. The other lighthouse went dark tonight. I watched it go.",
   },
   9: {
     where: "the lookout tower",

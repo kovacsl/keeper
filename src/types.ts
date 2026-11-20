@@ -46,6 +46,7 @@ export interface Flags {
   raidersDoused?: number;
   raidersRobbed?: number;
   hintPeople?: boolean;
+  firstOil?: boolean;
 }
 
 export interface Timers {

@@ -3,7 +3,7 @@ import type { GameState, JobId } from "./types";
 import { newState, load, save, reset } from "./state";
 import { validateContent } from "./content/validate";
 import { STEP, step, gather, tend, build, assign, sail, choose } from "./sim";
-import { mount, render, invalidate, ui, type View } from "./render";
+import { mount, render, invalidate } from "./render";
 
 if (import.meta.env.DEV) {
   const errs = validateContent();
@@ -18,7 +18,6 @@ let state: GameState = load() ?? newState();
 function newGame(): void {
   reset();
   state = newState();
-  ui.view = "log";
   invalidate();
   render(state);
 }
@@ -44,15 +43,10 @@ app.addEventListener("click", (e) => {
       break;
     case "sail":
       changed = sail(state, a);
-      if (changed) ui.view = "log";
       break;
     case "opt":
       changed = choose(state, Number(a));
       break;
-    case "view":
-      ui.view = a as View;
-      render(state);
-      return;
     case "reset":
       if (confirm("Reset the game? This cannot be undone.")) newGame();
       return;

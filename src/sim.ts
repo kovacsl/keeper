@@ -29,6 +29,8 @@ export const LAMP = {
   decay: 0.25, // fuel per second
   wood: 10, // fuel per wood
   oil: 40, // fuel per oil
+  /** a driftwood brazier under the lens can only bring it this bright; full brightness needs oil */
+  woodCap: 0.6,
   keeperInterval: 2,
 };
 export const GATHER = { amount: 3, cooldown: 4 };
@@ -121,7 +123,8 @@ function stepLamp(s: GameState, dt: number): void {
       if (s.lamp.fuel <= s.lamp.max - LAMP.oil && s.res.oil >= 1) {
         s.res.oil -= 1;
         s.lamp.fuel += LAMP.oil;
-      } else if (s.lamp.fuel <= s.lamp.max - LAMP.wood && s.res.wood >= 1 && s.res.oil < 1) {
+        noteFirstOil(s);
+      } else if (s.lamp.fuel <= s.lamp.max * LAMP.woodCap - LAMP.wood && s.res.wood >= 1 && s.res.oil < 1) {
         s.res.wood -= 1;
         s.lamp.fuel += LAMP.wood;
       }
@@ -316,14 +319,30 @@ export function gather(s: GameState): boolean {
   return true;
 }
 
+function noteFirstOil(s: GameState): void {
+  if (s.flags.firstOil) return;
+  s.flags.firstOil = true;
+  addLog(s, "Oil in the reservoir. The wick takes it, and the lens wakes up. The beam reaches farther than it has in years.", "story");
+}
+
+export function fuelCeiling(s: GameState, fuel: "wood" | "oil"): number {
+  return fuel === "wood" ? s.lamp.max * LAMP.woodCap : s.lamp.max;
+}
+
 export function canTend(s: GameState, fuel: "wood" | "oil"): boolean {
-  return canAct(s) && s.res[fuel] >= 1 && s.lamp.fuel < s.lamp.max;
+  // no wasting a whole log (or jar) on a nearly full lamp
+  return canAct(s) && s.res[fuel] >= 1 && lampHasRoomFor(s, fuel);
+}
+
+export function lampHasRoomFor(s: GameState, fuel: "wood" | "oil"): boolean {
+  return s.lamp.fuel <= fuelCeiling(s, fuel) - LAMP[fuel] / 2;
 }
 
 export function tend(s: GameState, fuel: "wood" | "oil"): boolean {
   if (!canTend(s, fuel)) return false;
   s.res[fuel] -= 1;
-  s.lamp.fuel = Math.min(s.lamp.max, s.lamp.fuel + LAMP[fuel]);
+  s.lamp.fuel = Math.min(fuelCeiling(s, fuel), s.lamp.fuel + LAMP[fuel]);
+  if (fuel === "oil") noteFirstOil(s);
   return true;
 }
 

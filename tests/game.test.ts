@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { validateContent } from "../src/content/validate";
-import { newState, migrateV1 } from "../src/state";
+import { newState, migrateV1, load } from "../src/state";
 import { setRng, addPeople, canAfford } from "../src/util";
 import { advance, step, build, choose, currentScene, visibleOptions, assign, sail, gather, tend } from "../src/sim";
 import { endings } from "../src/content/endings";
@@ -193,4 +193,66 @@ describe("full playthroughs", () => {
     // eslint-disable-next-line no-console
     console.log("playthrough minutes: min", (times[0] / 60).toFixed(1), "median", (times[10] / 60).toFixed(1), "max", (times[19] / 60).toFixed(1));
   });
+});
+
+describe("lamp fuel story", () => {
+  it("wood only lights the lamp to 60%; oil goes to full", () => {
+    const s = newState();
+    s.seenEvents.intro = true;
+    s.res = { wood: 50, food: 0, fish: 0, oil: 5 };
+    s.lamp.fuel = 0;
+    while (tend(s, "wood")) {}
+    expect(s.lamp.fuel).toBe(60);
+    expect(s.res.wood).toBe(44);
+    expect(tend(s, "oil")).toBe(true);
+    expect(s.lamp.fuel).toBe(100);
+    expect(s.flags.firstOil).toBe(true);
+  });
+  it("preserves existing v2 saves and applies the new fuel rules", () => {
+    const old = newState();
+    old.seenEvents.intro = true;
+    old.lamp.fuel = 85;
+    old.res.wood = 5;
+    old.res.oil = 1;
+    vi.stubGlobal("localStorage", { getItem: (key: string) => key === "keeper_save_v2" ? JSON.stringify(old) : null });
+    try {
+      const restored = load();
+      expect(restored).not.toBeNull();
+      expect(restored!.lamp.fuel).toBe(85); // Existing fuel above the new wood ceiling is preserved.
+      expect(tend(restored!, "wood")).toBe(false);
+      expect(restored!.lamp.fuel).toBe(85);
+      restored!.lamp.fuel = 75;
+      expect(tend(restored!, "oil")).toBe(true);
+      expect(restored!.lamp.fuel).toBe(100);
+      expect(restored!.flags.firstOil).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("the assigned keeper respects the wood cap and records first oil", () => {
+    const s = newState();
+    Object.assign(s.seenEvents, { intro: true, firstSurvivor: true, lampOut: true });
+    s.buildings.hut = 1;
+    s.population = 1;
+    s.jobs.keeper = 1;
+    s.res = { wood: 2, food: 10, fish: 0, oil: 0 };
+    s.lamp.fuel = 50;
+    s.timers.keeper = 2;
+    step(s);
+    expect(s.res.wood).toBe(1);
+    expect(s.lamp.fuel).toBeLessThanOrEqual(60);
+    s.timers.keeper = 2;
+    step(s);
+    expect(s.res.wood).toBe(1);
+    s.res.oil = 1;
+    s.lamp.fuel = 40;
+    s.timers.keeper = 2;
+    step(s);
+    expect(s.res.oil).toBe(0);
+    expect(s.lamp.fuel).toBeGreaterThan(60);
+    expect(s.flags.firstOil).toBe(true);
+    expect(s.log.filter((entry) => entry.text.startsWith("Oil in the reservoir.")).length).toBe(1);
+  });
+
 });

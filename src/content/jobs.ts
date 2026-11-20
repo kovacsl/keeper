@@ -24,7 +24,7 @@ export const jobs: JobDef[] = [
   {
     id: "keeper",
     name: "lamp keeper",
-    desc: "tends the lamp — oil first, then wood",
+    desc: "tends the lamp — oil first; wood keeps the brazier going (dimmer)",
     slots: (s) => ((s.buildings.hut || 0) > 0 ? 1 : 0),
   },
   {

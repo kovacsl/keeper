@@ -28,18 +28,18 @@ export const events: EventDef[] = [
         options: [{ label: "Climb the stairs", goto: "lamp" }],
       },
       lamp: {
-        text: "The lamp is old. The reservoir is nearly dry. It will go out soon.\n\nThere is a desk. There is a logbook. There is a window.\n\nBeyond the window, the sea. Below it, a shore full of driftwood.",
+        text: "The lamp is old. The oil reservoir is bone dry.\n\nSomeone has wedged an iron brazier under the lens and fed it driftwood. A few embers are still glowing. That is all the light there is.\n\nThere is a desk. There is a logbook. There is a window.\n\nBeyond the window, the sea. Below it, a shore full of driftwood.",
         options: [{ label: "Read the logbook", goto: "desk" }],
       },
       desk: {
-        text: 'The handwriting is careful. Most of the pages have been torn out.\n\n"Day one of my tenure. The lamp is old but it burns. I have oil for six months. I will need to find more."\n\nYou close the book. The lamp is still burning. It is still dim.',
+        text: 'The handwriting is careful. Most of the pages have been torn out.\n\n"Day one of my tenure. The lamp is old but it burns. I have oil for six months. I will need to find more."\n\nSix months were a long time ago. Lower down, in a hurried hand, someone has written in the margin: "Oil gone. Burning wood under the lens. It is not the same."\n\nYou close the book. The embers are fading.',
         effect: (s) => {
           givePage(s, 1);
         },
         options: [
           {
             label: "Go down to the shore",
-            effect: (s) => addLog(s, "The lamp needs feeding. There is driftwood on the shore.", "story"),
+            effect: (s) => addLog(s, "The brazier needs wood. There is driftwood on the shore. A wood fire will keep the lamp alive, but only oil will make it bright.", "story"),
           },
         ],
       },
@@ -94,7 +94,7 @@ export const events: EventDef[] = [
         ],
       },
       welcomed: {
-        text: '"I saw the light," they say. "I rowed toward it. My boat is gone. I have a little dried fish and two hands. Put me to work."\n\nA page falls from their coat. "Found it in a boat. Thought it might matter."',
+        text: '"I saw the light," they say. "I rowed toward it. My boat is gone. I have a little dried fish and two hands. Put me to work. If you want it brighter, you need oil. Fish oil burns. Get a dock and a press."\n\nA page falls from their coat. "Found it in a boat. Thought it might matter."',
         effect: (s) => findPage(s, 4),
         options: [
           {

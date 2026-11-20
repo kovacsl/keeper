@@ -35,7 +35,7 @@ npm run build    # typecheck + production build
 - v1 saves (including ones frozen on the broken scene) migrate instead of being wiped.
 
 **New systems**
-- **Lamp is the core resource.** Starts dim (30%). Wood +10 fuel, oil +40. Brightness drives how often people find you; a dark lamp makes people leave. Reservoir upgrades raise capacity.
+- **Lamp is the core resource.** The previous keeper's oil ran out; he rigged a driftwood brazier under the lens. Wood (+10 fuel) can only light the lamp to 60% — the mark on the lamp bar. Only oil (+40) brings it to full brightness, which is what draws people fastest. Feeding is refused when it would waste most of a log or jar. Starts dim (30%). Brightness drives how often people find you; a dark lamp makes people leave. Reservoir upgrades raise capacity.
 - **Worker posts** (People tab): lamp keeper, gardener, fisher, woodcutter, presser, lookout; idle people gather driftwood. New buildings auto-staff one idle person. Net rates per second are shown.
 - **Coast voyages** cost food and oil, take real time (10 s per distance unit each way), need a lit lamp to leave, and run slower if the lamp goes out behind you. Distance-3+ trips can hit a storm. The Far Lighthouse unlocks after 3 places; the Open Sea needs it plus 6 logbook pages.
 - **Logbook**: 11 pages with a through-line about the previous keeper(s), found across shore events, arrivals and the coast. Viewable in the Logbook tab.
@@ -43,4 +43,7 @@ npm run build    # typecheck + production build
 - **Endings** echo far more choices (ship, thief, dimming, first survivor, cave, far lighthouse, signal) and show a stats line.
 
 ## Balance knobs
-`LAMP`, `GATHER` in `sim.ts`; `RATES` in `content/jobs.ts`; building costs/`costGrowth` in `content/buildings.ts`; `LEG_SECONDS`, `PAGES_FOR_OPEN_SEA`, `voyageCost` in `content/coast.ts`. The bot finishes in ~12 min game time on every tested seed; expect 18–25 min for a first human playthrough.
+`LAMP`, `GATHER` in `sim.ts`; `RATES` in `content/jobs.ts`; building costs/`costGrowth` in `content/buildings.ts`; `LEG_SECONDS`, `PAGES_FOR_OPEN_SEA`, `voyageCost` in `content/coast.ts`. The bot finishes in ~15 min game time on every tested seed; expect 18–25 min for a first human playthrough.
+
+## 0.2.1
+- Story and mechanics now agree on the lamp fuel: intro, margin note, page 8 and the first survivor explain the wood brazier; wood caps at 60%, oil reaches 100%. Bot playthroughs now take ~15 min.

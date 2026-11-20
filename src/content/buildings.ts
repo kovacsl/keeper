@@ -47,7 +47,7 @@ export const buildings: BuildingDef[] = [
   {
     id: "press",
     name: "Oil Press",
-    desc: "Renders fish into lamp oil. Oil burns four times longer than wood. 2 presser posts.",
+    desc: "Renders fish into lamp oil. Only oil makes the lamp truly bright, and it burns four times longer than wood. 2 presser posts.",
     cost: { wood: 30, fish: 10 },
     costGrowth: 0.5,
     cap: 2,
